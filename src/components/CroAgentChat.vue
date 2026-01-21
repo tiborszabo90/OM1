@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, nextTick, onMounted } from 'vue'
+import { ref, watch, nextTick, onMounted, inject } from 'vue'
 
 const props = defineProps({
   initialPrompt: {
@@ -11,6 +11,8 @@ const props = defineProps({
     default: false
   }
 })
+
+const selectedDomain = inject('selectedDomain')
 
 const emit = defineEmits(['close'])
 
@@ -41,18 +43,16 @@ const flowType = ref(null)
 const showThemes = ref(false)
 const showCampaignList = ref(false)
 
-// OptiMonk Themes from library.optimonk.com/templates/themes - with style configs for popup preview
+// Visual style themes for popup creation (first step) - 8 themes
 const themeLibrary = [
-  { name: 'Black Friday', icon: 'uil-tag-alt', description: 'High-converting Black Friday campaigns', color: '#1a1a1a', bgColor: '#1a1a1a', textColor: '#ffffff', accentColor: '#FFD700', buttonColor: '#FFD700', buttonTextColor: '#1a1a1a' },
-  { name: 'Christmas', icon: 'uil-gift', description: 'Festive holiday popups and offers', color: '#c41e3a', bgColor: '#c41e3a', textColor: '#ffffff', accentColor: '#2d5a27', buttonColor: '#2d5a27', buttonTextColor: '#ffffff' },
-  { name: 'Halloween', icon: 'uil-moon', description: 'Spooky themed campaigns', color: '#ff6600', bgColor: '#1a1a1a', textColor: '#ff6600', accentColor: '#8b00ff', buttonColor: '#ff6600', buttonTextColor: '#1a1a1a' },
-  { name: 'Valentine\'s Day', icon: 'uil-heart', description: 'Romantic themed promotions', color: '#e91e63', bgColor: '#fff0f5', textColor: '#e91e63', accentColor: '#ff69b4', buttonColor: '#e91e63', buttonTextColor: '#ffffff' },
-  { name: 'Easter', icon: 'uil-flower', description: 'Spring and Easter campaigns', color: '#8bc34a', bgColor: '#f0fff0', textColor: '#2e7d32', accentColor: '#ffeb3b', buttonColor: '#8bc34a', buttonTextColor: '#ffffff' },
-  { name: 'Summer Sale', icon: 'uil-sun', description: 'Hot summer deals and offers', color: '#ff9800', bgColor: '#fff8e1', textColor: '#e65100', accentColor: '#00bcd4', buttonColor: '#ff9800', buttonTextColor: '#ffffff' },
-  { name: 'Back to School', icon: 'uil-book-open', description: 'Education and school season', color: '#2196f3', bgColor: '#e3f2fd', textColor: '#1565c0', accentColor: '#ffeb3b', buttonColor: '#2196f3', buttonTextColor: '#ffffff' },
-  { name: 'New Year', icon: 'uil-star', description: 'New Year promotions and resolutions', color: '#9c27b0', bgColor: '#1a1a2e', textColor: '#ffd700', accentColor: '#c0c0c0', buttonColor: '#ffd700', buttonTextColor: '#1a1a2e' },
-  { name: 'Minimalist', icon: 'uil-square-full', description: 'Clean and simple designs', color: '#607d8b', bgColor: '#ffffff', textColor: '#37474f', accentColor: '#607d8b', buttonColor: '#37474f', buttonTextColor: '#ffffff' },
-  { name: 'Bold & Colorful', icon: 'uil-palette', description: 'Eye-catching vibrant designs', color: '#e91e63', bgColor: '#fff', textColor: '#1a1a1a', accentColor: '#00bcd4', buttonColor: '#e91e63', buttonTextColor: '#ffffff' },
+  { name: 'Branded', icon: 'uil-layer-group', description: 'Clean default style', color: '#DC0070', bgColor: '#ffffff', textColor: '#DC0070', accentColor: '#DC0070', buttonColor: '#DC0070', buttonTextColor: '#ffffff' },
+  { name: 'Branded Inverse', icon: 'uil-moon', description: 'Dark mode default', color: '#DC0070', bgColor: '#DC0070', textColor: '#ffffff', accentColor: '#DC0070', buttonColor: '#ffffff', buttonTextColor: '#DC0070' },
+  { name: 'Black Friday', icon: 'uil-tag-alt', description: 'High-converting deals', color: '#1a1a1a', bgColor: '#1a1a1a', textColor: '#ffffff', accentColor: '#FFD700', buttonColor: '#FFD700', buttonTextColor: '#1a1a1a', fontFamily: '"Bebas Neue", sans-serif', borderRadius: '0' },
+  { name: 'Christmas', icon: 'uil-gift', description: 'Festive holiday style', color: '#c41e3a', bgColor: '#c41e3a', textColor: '#ffffff', accentColor: '#2d5a27', buttonColor: '#2d5a27', buttonTextColor: '#ffffff', fontFamily: '"Mountains of Christmas", cursive' },
+  { name: 'Essential', icon: 'uil-star', description: 'Timeless classic look', color: '#DC0070', bgColor: '#f7fafc', textColor: '#DC0070', accentColor: '#4a5568', buttonColor: 'transparent', buttonTextColor: '#DC0070', buttonBorderColor: '#DC0070', borderRadius: '0' },
+  { name: 'Pure', icon: 'uil-brightness', description: 'Light and airy style', color: '#1a1a1a', bgColor: '#ffffff', textColor: '#1a1a1a', accentColor: '#a0aec0', buttonColor: '#DC0070', buttonTextColor: '#ffffff' },
+  { name: 'Minimalist', icon: 'uil-square-full', description: 'Clean and simple', color: '#1a1a1a', bgColor: '#1a1a1a', textColor: '#ffffff', accentColor: '#607d8b', buttonColor: '#ffffff', buttonTextColor: '#1a1a1a', fontFamily: '"Roboto", sans-serif', fontWeight: '300' },
+  { name: 'Edge', icon: 'uil-palette', description: 'Eye-catching vibrant', color: '#DC0070', bgColor: '#fff', textColor: '#1a1a1a', accentColor: '#00bcd4', buttonColor: '#DC0070', buttonTextColor: '#ffffff', borderRadius: '0', popupBorder: '10px solid #DC0070' },
 ]
 
 // Track selected theme for popup styling
@@ -72,6 +72,48 @@ const usecaseKeywords = ['reduce', 'stop', 'convert', 'cart', 'abandon', 'email'
 
 // Keywords that trigger boost submit rate flow (shows boost cards)
 const boostSubmitRateKeywords = ['boost submit rate']
+
+// Keywords that trigger popup creation flow
+const createCampaignKeywords = ['create a popup', 'create new popup', 'new popup', 'create a new popup', 'create a campaign', 'create new campaign', 'new campaign', 'create a new campaign']
+
+// Campaign theme options (first step in create campaign flow)
+const campaignThemeOptions = ref([
+  {
+    id: 'build_list',
+    name: 'Build my list',
+    icon: 'uil-envelope-add',
+    description: 'Grow your email and SMS subscriber base with high-converting signup forms, gamified popups, and lead magnets.',
+    color: '#3B82F6'
+  },
+  {
+    id: 'drive_sales',
+    name: 'Drive sales',
+    icon: 'uil-shopping-cart',
+    description: 'Increase revenue with cart recovery, exit-intent offers, upsells, cross-sells, and personalized product recommendations.',
+    color: '#10B981'
+  },
+  {
+    id: 'guide_visitors',
+    name: 'Guide visitors',
+    icon: 'uil-compass',
+    description: 'Help visitors find what they need with product finders, quizzes, surveys, and personalized navigation assistance.',
+    color: '#8B5CF6'
+  },
+  {
+    id: 'social_proof',
+    name: 'Show social proof',
+    icon: 'uil-users-alt',
+    description: 'Build trust and urgency with recent purchase notifications, reviews, stock alerts, and real-time visitor counts.',
+    color: '#F59E0B'
+  }
+])
+
+const showCampaignThemes = ref(false)
+
+// Campaign type options with educational descriptions (second step)
+const campaignTypeOptions = ref([])
+
+const showCampaignTypes = ref(false)
 
 // Boost cards data (moved from HeroSection)
 const boostCards = ref([
@@ -106,6 +148,13 @@ const showBoostCards = ref(false)
 // Determine flow type based on prompt
 const determineFlowType = (prompt) => {
   const lowerPrompt = prompt.toLowerCase()
+
+  // Check for create campaign keywords first
+  for (const keyword of createCampaignKeywords) {
+    if (lowerPrompt.includes(keyword)) {
+      return 'create_campaign'
+    }
+  }
 
   // Check for boost submit rate keywords first
   for (const keyword of boostSubmitRateKeywords) {
@@ -582,11 +631,8 @@ const customizationOptions = [
 // Track applied customizations
 const appliedCustomizations = ref([])
 
-// Select a theme - immediately updates popup preview style
+// Select a theme - immediately updates popup preview style (no message, just visual update)
 const selectTheme = async (theme) => {
-  // Don't hide themes yet - keep them visible for switching
-  // showThemes.value = false
-
   // Update the popup preview style immediately
   selectedThemeStyle.value = {
     bgColor: theme.bgColor,
@@ -594,49 +640,25 @@ const selectTheme = async (theme) => {
     accentColor: theme.accentColor,
     buttonColor: theme.buttonColor,
     buttonTextColor: theme.buttonTextColor,
+    buttonBorderColor: theme.buttonBorderColor,
+    borderRadius: theme.borderRadius,
+    fontFamily: theme.fontFamily,
+    fontWeight: theme.fontWeight,
+    popupBorder: theme.popupBorder,
     icon: theme.icon,
     name: theme.name
   }
 
-  // If we already have a selected template (usecase), update its styling
+  // If we already have a selected template, update its styling
   if (selectedTemplate.value) {
-    // Keep the template but with new theme styling
     selectedTemplate.value = {
       ...selectedTemplate.value,
       themeName: theme.name
     }
   }
 
-  messages.value.push({
-    id: Date.now(),
-    type: 'user',
-    content: `I want to use the ${theme.name} theme`,
-    timestamp: new Date()
-  })
-  scrollToBottom()
-
-  // If we came from usecase flow, show customization options
-  if (campaignCreationStarted.value) {
-    showThemes.value = false
-    showCustomizationOptions.value = true
-    await addAgentMessage(`The ${theme.name} theme looks great! Your popup preview has been updated. Would you like to make any additional changes to the popup?`)
-  } else {
-    // Original theme browsing flow - show templates
-    showPreview.value = true
-    campaignCreationStarted.value = true
-    currentStep.value = 1
-
-    await addAgentMessage(`Great choice! The ${theme.name} theme is now applied to your popup preview. Here are the best templates for this theme:`)
-
-    // Set recommended templates based on theme
-    if (theme.name.includes('Black Friday') || theme.name.includes('Summer') || theme.name.includes('New Year')) {
-      recommendedTemplates.value = templateLibrary.cartAbandonment
-    } else if (theme.name.includes('Minimalist')) {
-      recommendedTemplates.value = templateLibrary.listBuilding
-    } else {
-      recommendedTemplates.value = templateLibrary.gamification
-    }
-  }
+  // In create_campaign flow, just update preview - no message needed
+  // User can keep clicking different themes to preview them
 }
 
 // Apply a customization option
@@ -683,6 +705,79 @@ const skipCustomization = async () => {
   scrollToBottom()
 
   await addAgentMessage(`Perfect! Let's move on to targeting. Who should see this popup?`)
+}
+
+// Select a campaign theme (first step)
+const selectCampaignTheme = async (theme) => {
+  showCampaignThemes.value = false
+
+  messages.value.push({
+    id: Date.now(),
+    type: 'user',
+    content: theme.name,
+    timestamp: new Date()
+  })
+  scrollToBottom()
+
+  // Set campaign type options based on selected theme
+  if (theme.id === 'build_list') {
+    campaignTypeOptions.value = [
+      { id: 'email_popup', name: 'Email Popup', icon: 'uil-envelope', description: 'Classic email signup form - simple and effective. Average 11.09% conversion rate.', stats: '11.09% avg', bestFor: 'Quick list building' },
+      { id: 'lucky_wheel', name: 'Lucky Wheel', icon: 'uil-dice-five', description: 'Gamified signup experience - visitors spin to win discounts. Highest conversion rate at 13.23%.', stats: '13.23% avg', bestFor: 'Engagement + signups' },
+      { id: 'multi_step', name: 'Multi-step Popup', icon: 'uil-layer-group', description: 'Qualify leads with questions before asking for email. Better lead quality.', stats: '9.8% avg', bestFor: 'Lead qualification' },
+      { id: 'conversational', name: 'Conversational Popup', icon: 'uil-comment-alt-dots', description: 'Chat-style engagement that feels personal. Great for building rapport.', stats: '10.5% avg', bestFor: 'Personal connection' }
+    ]
+    await addAgentMessage(`Great choice! Building your email list is the foundation of retention marketing. Here are the most effective formats - Lucky Wheel has the highest conversion rate, but each has its strengths:`)
+  } else if (theme.id === 'drive_sales') {
+    campaignTypeOptions.value = [
+      { id: 'exit_intent', name: 'Exit-Intent Offer', icon: 'uil-exit', description: 'Catch leaving visitors with a compelling last-chance offer. Recovers 10-15% of lost sales.', stats: '17.12% avg', bestFor: 'Cart recovery' },
+      { id: 'countdown', name: 'Countdown Timer', icon: 'uil-clock', description: 'Create urgency with a ticking clock. Time-limited offers convert 25-40% better.', stats: '+35% urgency', bestFor: 'Flash sales' },
+      { id: 'free_shipping', name: 'Free Shipping Bar', icon: 'uil-truck', description: 'Show progress toward free shipping threshold. Increases average order value.', stats: '+15% AOV', bestFor: 'Increasing cart value' },
+      { id: 'product_reco', name: 'Product Recommendations', icon: 'uil-box', description: 'AI-powered suggestions based on browsing. Boosts AOV by 10-30%.', stats: '+20% AOV', bestFor: 'Upsell/cross-sell' }
+    ]
+    await addAgentMessage(`Smart choice! Driving sales is where popups really shine. Exit-intent offers have the highest conversion rate, but countdown timers create the most urgency:`)
+  } else if (theme.id === 'guide_visitors') {
+    campaignTypeOptions.value = [
+      { id: 'product_finder', name: 'Product Finder Quiz', icon: 'uil-search', description: 'Help visitors find the right product with guided questions. Great for complex catalogs.', stats: '8.5% completion', bestFor: 'Large catalogs' },
+      { id: 'survey', name: 'Preference Survey', icon: 'uil-clipboard-notes', description: 'Learn what visitors want to personalize their experience. Valuable insights.', stats: '12.62% completion', bestFor: 'Personalization' },
+      { id: 'welcome_mat', name: 'Welcome Message', icon: 'uil-smile', description: 'Greet visitors and guide them based on their needs. Sets the right tone.', stats: '15% engagement', bestFor: 'First impressions' },
+      { id: 'exit_survey', name: 'Exit Survey', icon: 'uil-comment-question', description: 'Understand why visitors leave without buying. Invaluable feedback.', stats: '6.5% completion', bestFor: 'Learning & improving' }
+    ]
+    await addAgentMessage(`Helping visitors navigate is key to conversion! Here are the best tools to guide them to what they need:`)
+  } else if (theme.id === 'social_proof') {
+    campaignTypeOptions.value = [
+      { id: 'recent_purchase', name: 'Recent Purchase Notification', icon: 'uil-shopping-bag', description: 'Show real-time purchases to create FOMO and trust. Subtle but effective.', stats: '+12% conversion', bestFor: 'Building trust' },
+      { id: 'stock_alert', name: 'Low Stock Alert', icon: 'uil-exclamation-triangle', description: 'Show limited availability to create urgency. Drives immediate action.', stats: '+18% urgency', bestFor: 'Scarcity' },
+      { id: 'visitor_count', name: 'Live Visitor Count', icon: 'uil-users-alt', description: 'Display how many people are viewing a product. Builds credibility.', stats: '+8% trust', bestFor: 'Popular products' },
+      { id: 'reviews_popup', name: 'Review Highlight', icon: 'uil-star', description: 'Showcase top reviews at the right moment. Social proof that converts.', stats: '+15% conversion', bestFor: 'Hesitant buyers' }
+    ]
+    await addAgentMessage(`Social proof is powerful! Nothing convinces like seeing others buy. Here are the best ways to show it:`)
+  }
+
+  showCampaignTypes.value = true
+}
+
+// Select a campaign type (second step)
+const selectCampaignType = async (campaignType) => {
+  showCampaignTypes.value = false
+
+  messages.value.push({
+    id: Date.now(),
+    type: 'user',
+    content: campaignType.name,
+    timestamp: new Date()
+  })
+  scrollToBottom()
+
+  // Set up the template based on campaign type
+  selectedTemplate.value = {
+    name: campaignType.name,
+    description: campaignType.description
+  }
+
+  // Show themes for styling
+  showThemes.value = true
+  await addAgentMessage(`Excellent choice! Now let's pick a visual style for your "${campaignType.name}" campaign. Choose a theme that matches your brand:`)
 }
 
 // Generate personalized response based on the user's prompt
@@ -740,7 +835,33 @@ watch(() => props.visible, async (newVal) => {
     // Get personalized response based on prompt
     const personalizedResponse = getPersonalizedResponse(props.initialPrompt)
 
-    if (flowType.value === 'boost_submit_rate') {
+    if (flowType.value === 'create_campaign') {
+      // Create popup flow - show preview immediately and ask to choose a style
+      showPreview.value = true
+      campaignCreationStarted.value = true
+      currentStep.value = 1
+
+      // Set a default template for preview with Starter theme
+      selectedTemplate.value = {
+        name: 'New Popup',
+        description: 'Your new popup'
+      }
+
+      // Apply default Branded theme
+      selectedThemeStyle.value = {
+        bgColor: '#ffffff',
+        textColor: '#DC0070',
+        accentColor: '#DC0070',
+        buttonColor: '#DC0070',
+        buttonTextColor: '#ffffff',
+        icon: 'uil-layer-group',
+        name: 'Branded'
+      }
+
+      // Show visual themes as first step
+      showThemes.value = true
+      await addAgentMessage("Great! Let's create a new popup. First, choose a visual style. Click on any theme to see it applied to your popup:")
+    } else if (flowType.value === 'boost_submit_rate') {
       // Boost submit rate flow - show boost cards
       showBoostCards.value = true
       await addAgentMessage("I've analyzed your campaigns and found some segments with below-average submit rates. Here are the ones that need the most attention:")
@@ -918,79 +1039,89 @@ watch(() => props.visible, async (newVal) => {
               </div>
             </div>
 
-            <!-- Popup Preview Overlay - dynamic theme styling -->
+            <!-- Popup Preview Overlay - dynamic theme styling with image on right -->
             <div v-if="selectedTemplate" class="absolute inset-0 bg-black/20 flex items-center justify-center" style="border-radius: 0 0 8px 8px;">
               <div
-                class="rounded-2xl shadow-2xl p-6 w-72 border-2 transition-all duration-300"
+                class="shadow-2xl overflow-hidden flex transition-all duration-300 relative"
                 :style="{
                   backgroundColor: selectedThemeStyle?.bgColor || '#ffffff',
-                  borderColor: selectedThemeStyle?.buttonColor || '#ED5A29'
+                  width: '680px',
+                  minHeight: '400px',
+                  borderRadius: selectedThemeStyle?.borderRadius !== undefined ? selectedThemeStyle.borderRadius : '16px',
+                  border: selectedThemeStyle?.popupBorder || 'none'
                 }"
               >
-                <div class="text-center">
-                  <div
-                    class="w-12 h-12 rounded-full mx-auto mb-3 flex items-center justify-center transition-all duration-300"
-                    :style="{
-                      backgroundColor: selectedThemeStyle ? (selectedThemeStyle.buttonColor + '20') : '#FFF7F2'
-                    }"
-                  >
-                    <i
-                      :class="['uil', selectedThemeStyle?.icon || 'uil-gift', 'text-2xl']"
-                      :style="{ color: selectedThemeStyle?.buttonColor || '#ED5A29' }"
-                    ></i>
-                  </div>
-                  <h4
-                    class="text-lg mb-2 transition-all duration-300"
-                    :class="appliedCustomizations.includes('bold_title') ? 'font-bold' : 'font-semibold'"
-                    :style="{ color: selectedThemeStyle?.textColor || '#1f2937' }"
-                  >
-                    {{ selectedThemeStyle?.name ? selectedThemeStyle.name + ' Sale!' : selectedTemplate.name }}
-                  </h4>
-                  <p
-                    class="text-[13px] mb-4 transition-all duration-300"
-                    :style="{ color: selectedThemeStyle?.textColor ? (selectedThemeStyle.textColor + 'cc') : '#6b7280' }"
-                  >
-                    {{ selectedTemplate.description }}
-                  </p>
-                  <!-- Coupon code - shows when center_content is applied -->
-                  <div
-                    v-if="appliedCustomizations.includes('center_content')"
-                    class="mb-3 py-2 px-4 rounded-lg text-center transition-all duration-300"
-                    :style="{
-                      backgroundColor: selectedThemeStyle?.bgColor === '#1a1a1a' || selectedThemeStyle?.bgColor === '#1a1a2e' ? '#2a2a3e' : '#f3f4f6',
-                      border: '1px dashed ' + (selectedThemeStyle?.accentColor || '#d1d5db')
-                    }"
-                  >
-                    <span class="text-[11px] block mb-1" :style="{ color: selectedThemeStyle?.textColor ? (selectedThemeStyle.textColor + '99') : '#6b7280' }">Your coupon code:</span>
-                    <span class="font-bold text-[15px] tracking-wider" :style="{ color: selectedThemeStyle?.buttonColor || '#ED5A29' }">SAVE20</span>
-                  </div>
-                  <div class="space-y-2">
-                    <input
-                      type="email"
-                      placeholder="Enter your email"
-                      class="w-full px-4 py-2.5 border rounded-lg text-[13px] transition-all duration-300"
-                      :style="{
-                        borderColor: selectedThemeStyle?.accentColor || '#e5e7eb',
-                        backgroundColor: selectedThemeStyle?.bgColor === '#1a1a1a' || selectedThemeStyle?.bgColor === '#1a1a2e' ? '#2a2a3e' : '#ffffff',
-                        color: selectedThemeStyle?.textColor || '#374151'
-                      }"
-                    />
-                    <button
-                      class="w-full py-2.5 rounded-lg text-[13px] font-medium transition-all duration-300"
-                      :style="{
-                        backgroundColor: appliedCustomizations.includes('change_button_color') ? '#2196f3' : (selectedThemeStyle?.buttonColor || '#ED5A29'),
-                        color: appliedCustomizations.includes('change_button_color') ? '#ffffff' : (selectedThemeStyle?.buttonTextColor || '#ffffff')
-                      }"
+                <!-- Close button -->
+                <button
+                  class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center transition-all duration-200 z-10"
+                  :style="{
+                    backgroundColor: selectedThemeStyle?.bgColor === '#1a1a1a' || selectedThemeStyle?.bgColor === '#1a1a2e' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)',
+                    color: selectedThemeStyle?.textColor || '#6b7280',
+                    borderRadius: selectedThemeStyle?.borderRadius !== undefined ? selectedThemeStyle.borderRadius : '50%'
+                  }"
+                >
+                  <i class="uil uil-times text-lg"></i>
+                </button>
+                <!-- Left side - Content -->
+                <div class="w-1/2 p-8 flex flex-col justify-center">
+                  <div class="text-left">
+                    <!-- Domain logo text -->
+                    <div
+                      class="text-lg font-bold mb-4 transition-all duration-300"
+                      :style="{ color: selectedThemeStyle?.bgColor === '#1a1a1a' || selectedThemeStyle?.bgColor === '#1a1a2e' || selectedThemeStyle?.bgColor === '#c41e3a' || selectedThemeStyle?.bgColor === '#DC0070' ? '#ffffff' : '#1a1a1a' }"
                     >
-                      {{ appliedCustomizations.includes('change_button_text') ? 'Claim my offer' : 'Get my discount' }}
-                    </button>
+                      {{ (selectedDomain?.name || 'telekom').replace(/\.(hu|com|eu|org|net|io|co|de|at|sk|ro)$/i, '') }}
+                    </div>
+                    <h4
+                      class="text-2xl mb-3 transition-all duration-300"
+                      :class="appliedCustomizations.includes('bold_title') ? 'font-bold' : 'font-semibold'"
+                      :style="{ color: selectedThemeStyle?.textColor || '#1f2937', fontFamily: selectedThemeStyle?.fontFamily || 'inherit', fontSize: selectedThemeStyle?.fontFamily ? '32px' : '24px', fontWeight: selectedThemeStyle?.fontWeight || '600' }"
+                    >
+                      {{ selectedThemeStyle?.name ? selectedThemeStyle.name + ' Sale!' : selectedTemplate.name }}
+                    </h4>
+                    <p
+                      class="text-[14px] mb-5 transition-all duration-300"
+                      :style="{ color: selectedThemeStyle?.textColor ? (selectedThemeStyle.textColor + 'cc') : '#6b7280' }"
+                    >
+                      Get exclusive discounts on your favorite products
+                    </p>
+                    <div class="space-y-3">
+                      <input
+                        type="email"
+                        placeholder="Enter your email"
+                        class="w-full px-4 py-3 border text-[14px] transition-all duration-300"
+                        :style="{
+                          borderColor: '#e5e7eb',
+                          backgroundColor: selectedThemeStyle?.bgColor === '#1a1a1a' || selectedThemeStyle?.bgColor === '#1a1a2e' ? '#2a2a3e' : '#ffffff',
+                          color: selectedThemeStyle?.textColor || '#374151',
+                          borderRadius: selectedThemeStyle?.borderRadius !== undefined ? selectedThemeStyle.borderRadius : '8px'
+                        }"
+                      />
+                      <button
+                        class="w-full py-3 text-[14px] font-medium transition-all duration-300"
+                        :style="{
+                          backgroundColor: appliedCustomizations.includes('change_button_color') ? '#2196f3' : (selectedThemeStyle?.buttonColor || '#ED5A29'),
+                          color: appliedCustomizations.includes('change_button_color') ? '#ffffff' : (selectedThemeStyle?.buttonTextColor || '#ffffff'),
+                          borderRadius: selectedThemeStyle?.borderRadius !== undefined ? selectedThemeStyle.borderRadius : '8px',
+                          border: selectedThemeStyle?.buttonBorderColor ? '2px solid ' + selectedThemeStyle.buttonBorderColor : 'none'
+                        }"
+                      >
+                        {{ appliedCustomizations.includes('change_button_text') ? 'Claim my offer' : 'Get my discount' }}
+                      </button>
+                    </div>
                   </div>
-                  <p
-                    class="text-[11px] mt-3 transition-all duration-300"
-                    :style="{ color: selectedThemeStyle?.textColor ? (selectedThemeStyle.textColor + '99') : '#9ca3af' }"
-                  >
-                    No spam, unsubscribe anytime
-                  </p>
+                </div>
+                <!-- Right side - Product image -->
+                <div
+                  class="w-1/2 overflow-hidden"
+                  :style="{ padding: selectedThemeStyle?.name === 'Pure' ? '20px' : '0' }"
+                >
+                  <img
+                    src="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?w=600&q=80"
+                    alt="Product"
+                    class="w-full h-full object-cover"
+                    :style="{ borderRadius: selectedThemeStyle?.name === 'Pure' ? '12px' : '0' }"
+                  />
                 </div>
               </div>
             </div>
@@ -1053,6 +1184,67 @@ watch(() => props.visible, async (newVal) => {
                     {{ card.label }} compared to a
                     <span class="font-medium text-gray-700">{{ card.average }}</span>
                     average.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campaign theme selection (first step) - show when flowType is 'create_campaign' -->
+        <div v-if="showCampaignThemes && messages.length >= 2 && !isTyping" class="mb-4">
+          <div class="grid grid-cols-2 gap-2">
+            <div
+              v-for="theme in campaignThemeOptions"
+              :key="theme.id"
+              @click="selectCampaignTheme(theme)"
+              class="border-2 border-gray-100 hover:shadow-sm transition-all cursor-pointer"
+              style="background-color: #FAFAFA; padding: 16px; border-radius: 12px;"
+              onmouseover="this.style.borderColor='#ED5A29'"
+              onmouseout="this.style.borderColor='#F3F4F6'"
+            >
+              <div class="text-center">
+                <!-- Icon -->
+                <div
+                  class="w-12 h-12 mx-auto mb-3 flex items-center justify-center"
+                  :style="{ backgroundColor: theme.color + '15', borderRadius: '12px' }"
+                >
+                  <i :class="['uil', theme.icon]" :style="{ fontSize: '24px', color: theme.color }"></i>
+                </div>
+                <h4 class="font-semibold text-gray-800 text-[13px] mb-2">{{ theme.name }}</h4>
+                <p class="text-[11px] text-gray-500 leading-relaxed">{{ theme.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campaign type selection (second step) -->
+        <div v-if="showCampaignTypes && campaignTypeOptions.length > 0 && messages.length >= 2 && !isTyping" class="mb-4">
+          <div class="space-y-2">
+            <div
+              v-for="campaignType in campaignTypeOptions"
+              :key="campaignType.id"
+              @click="selectCampaignType(campaignType)"
+              class="border-2 border-gray-100 hover:shadow-sm transition-all cursor-pointer"
+              style="background-color: #FAFAFA; padding: 12px; border-radius: 8px;"
+              onmouseover="this.style.borderColor='#ED5A29'"
+              onmouseout="this.style.borderColor='#F3F4F6'"
+            >
+              <div class="flex items-start gap-3">
+                <!-- Icon -->
+                <div class="w-10 h-10 shrink-0 bg-orange-50 flex items-center justify-center" style="border-radius: 8px;">
+                  <i :class="['uil', campaignType.icon]" style="font-size: 20px; color: #ED5A29;"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 mb-1">
+                    <h4 class="font-semibold text-gray-800 text-[13px]">{{ campaignType.name }}</h4>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-green-100 text-green-600">
+                      {{ campaignType.stats }}
+                    </span>
+                  </div>
+                  <p class="text-[12px] text-gray-600 leading-relaxed mb-2">{{ campaignType.description }}</p>
+                  <p class="text-[11px] text-gray-400">
+                    <span class="font-medium">Best for:</span> {{ campaignType.bestFor }}
                   </p>
                 </div>
               </div>
@@ -1136,50 +1328,20 @@ watch(() => props.visible, async (newVal) => {
 
         <!-- Theme selection - show when flowType is 'theme' or after usecase selection -->
         <div v-if="showThemes && messages.length >= 2 && !isTyping" class="mb-4">
-          <div class="space-y-2">
+          <div class="grid grid-cols-2 gap-2">
             <button
               v-for="theme in themeLibrary"
               :key="theme.name"
               @click="selectTheme(theme)"
-              class="block w-full border-2 hover:shadow-sm transition-all group text-left cursor-pointer"
-              :class="selectedThemeStyle?.name === theme.name ? 'border-orange-400' : 'border-gray-100'"
-              style="background-color: #FAFAFA; padding: 8px; border-radius: 8px;"
-              onmouseover="if(!this.classList.contains('border-orange-400')) this.style.borderColor='#ED5A29'"
-              onmouseout="if(!this.classList.contains('border-orange-400')) this.style.borderColor='#F3F4F6'"
+              class="block w-full border-2 hover:shadow-md transition-all text-center cursor-pointer"
+              :class="selectedThemeStyle?.name === theme.name ? 'border-gray-300' : 'border-gray-100'"
+              :style="{
+                backgroundColor: theme.bgColor,
+                borderRadius: '10px',
+                padding: '12px 14px'
+              }"
             >
-              <div class="flex items-center gap-3">
-                <!-- Theme preview thumbnail -->
-                <div
-                  class="w-32 h-20 shrink-0 flex items-center justify-center transition-all duration-200"
-                  :style="{
-                    borderRadius: '8px',
-                    backgroundColor: theme.bgColor,
-                    border: '1px solid ' + theme.accentColor
-                  }"
-                >
-                  <div class="text-center">
-                    <i :class="['uil', theme.icon, 'text-2xl']" :style="{ color: theme.buttonColor }"></i>
-                    <div
-                      class="mt-1 px-2 py-0.5 rounded text-[8px] font-medium"
-                      :style="{
-                        backgroundColor: theme.buttonColor,
-                        color: theme.buttonTextColor
-                      }"
-                    >
-                      SALE
-                    </div>
-                  </div>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center gap-2 mb-1">
-                    <h4 class="font-medium text-gray-800 text-[12px]">{{ theme.name }}</h4>
-                    <span v-if="selectedThemeStyle?.name === theme.name" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-orange-100 text-orange-600">
-                      Selected
-                    </span>
-                  </div>
-                  <p class="text-[11px] text-gray-500 leading-relaxed">{{ theme.description }}</p>
-                </div>
-              </div>
+              <span class="text-[12px]" :style="{ color: theme.textColor, fontFamily: theme.fontFamily || 'inherit', fontWeight: theme.fontWeight || '500' }">{{ theme.name }}</span>
             </button>
           </div>
         </div>

@@ -89,14 +89,8 @@ const toggleActive = (campaign) => {
 <template>
   <div>
     <!-- Header -->
-    <div class="flex items-center justify-between mb-4 mt-8 ml-2">
-      <h2 class="text-base font-medium text-gray-800">Top campaigns</h2>
-      <a href="#" class="text-[13px] flex items-center gap-1 mr-2" style="color: #ED5A29;" onmouseover="this.style.color='#d94f23'" onmouseout="this.style.color='#ED5A29'">
-        All campaigns
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-        </svg>
-      </a>
+    <div class="flex items-center mb-4 ml-2" style="margin-top: 2px;">
+      <h2 class="text-base font-medium text-gray-800">Campaigns</h2>
     </div>
 
     <!-- Campaign list -->

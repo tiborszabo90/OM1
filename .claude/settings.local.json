@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm run dev:*)"
+      "Bash(npm run dev:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nAdd page navigation, theme system improvements, and suggestions section\n\n- Add page navigation between New task and Campaigns pages\n- Rename Home menu item to New task with new icon\n- Add suggestions section on New task page with clickable cards\n- Improve CRO Agent popup theme system \\(Pure, Edge themes with custom styling\\)\n- Update Campaigns page header styling and remove All campaigns button\n- Add Google Fonts \\(Roboto, Bebas Neue, Mountains of Christmas\\) for themes\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")"
     ]
   }
 }

@@ -19,9 +19,10 @@ const isTyping = ref(true)
 let animationInterval = null
 
 const staticPlaceholder = 'Ask OptiMonk '
+const dots = '...'
 
 const startTypewriterAnimation = () => {
-  const currentSuggestion = suggestions[currentSuggestionIndex.value]
+  const currentSuggestion = suggestions[currentSuggestionIndex.value] + dots
   let charIndex = 0
   let isDeleting = false
 
@@ -54,7 +55,7 @@ const startTypewriterAnimation = () => {
 }
 
 const fullPlaceholder = computed(() => {
-  return staticPlaceholder + displayedSuggestion.value + '...'
+  return staticPlaceholder + displayedSuggestion.value
 })
 
 // Animated chaotic gradient background
@@ -168,10 +169,27 @@ const selectExample = (prompt) => {
 }
 
 const exampleButtons = [
+  { icon: 'uil-plus', label: 'Create a popup', prompt: 'I want to create a new popup' },
   { icon: 'uil-chart-line', label: 'Boost submit rate', prompt: 'I want to boost submit rate on my campaigns', flowType: 'boost_submit_rate' },
-  { icon: 'uil-tag-alt', label: 'Black Friday 2026', prompt: 'I want to create high-converting Black Friday campaigns for 2026' },
   { icon: 'uil-shopping-cart', label: 'Stop cart abandonment', prompt: 'I want to reduce cart abandonment and recover more lost sales on my website' },
+  { icon: 'uil-ellipsis-h', label: 'More', isMore: true },
 ]
+
+const moreOptions = [
+  { icon: 'uil-user', label: 'Personalize your campaign', prompt: 'I want to personalize my campaigns for different visitor segments' },
+  { icon: 'uil-tag-alt', label: 'Black Friday 2026', prompt: 'I want to create high-converting Black Friday campaigns for 2026' },
+]
+
+const isMoreDropdownOpen = ref(false)
+
+const toggleMoreDropdown = () => {
+  isMoreDropdownOpen.value = !isMoreDropdownOpen.value
+}
+
+const selectMoreOption = (option) => {
+  selectExample(option.prompt)
+  isMoreDropdownOpen.value = false
+}
 
 const boostCards = [
   {
@@ -193,6 +211,37 @@ const boostCards = [
     label: 'conv. rate'
   },
 ]
+
+const suggestionCards = [
+  {
+    icon: 'uil-lightbulb-alt',
+    iconColor: '#ED5A29',
+    title: 'Boost submit rate',
+    description: '3 campaigns need attention',
+    prompt: 'I want to boost submit rate on my campaigns'
+  },
+  {
+    icon: 'uil-shopping-cart',
+    iconColor: '#8444E1',
+    title: 'Stop cart abandonment',
+    description: 'Recover lost sales',
+    prompt: 'I want to reduce cart abandonment and recover more lost sales'
+  },
+  {
+    icon: 'uil-users-alt',
+    iconColor: '#2CC896',
+    title: 'Grow your audience',
+    description: 'Build your email list faster',
+    prompt: 'I want to grow my email list and audience'
+  },
+  {
+    icon: 'uil-chart-growth',
+    iconColor: '#DC0070',
+    title: 'Increase AOV',
+    description: 'Boost average order value',
+    prompt: 'I want to increase average order value on my store'
+  },
+]
 </script>
 
 <template>
@@ -208,8 +257,8 @@ const boostCards = [
           @click="toggleDomainDropdown"
           class="flex items-center gap-2 px-3 py-1.5 bg-white rounded-full text-[13px] border border-gray-100 hover:border-gray-200 transition-colors"
         >
-          <div class="w-5 h-5 rounded-full bg-orange-50 border border-orange-200 flex items-center justify-center">
-            <span class="text-orange-500 text-[10px] font-semibold">{{ selectedDomain?.initial }}</span>
+          <div class="w-5 h-5 rounded-full flex items-center justify-center" style="background-color: #DC0070;">
+            <span class="text-white text-[10px] font-semibold">{{ selectedDomain?.initial }}</span>
           </div>
           <span class="text-gray-700">{{ selectedDomain?.name }}</span>
           <i :class="['uil', isDomainDropdownOpen ? 'uil-angle-up' : 'uil-angle-down', 'text-gray-400 transition-transform']" style="font-size: 18px;"></i>
@@ -237,15 +286,22 @@ const boostCards = [
       </h1>
 
       <!-- AI Input -->
-      <div class="max-w-2xl mx-auto mb-5">
+      <div class="max-w-3xl mx-auto mb-5">
         <div class="bg-white rounded-xl border border-gray-100 relative">
           <textarea
             v-model="promptText"
             :placeholder="fullPlaceholder"
             class="w-full resize-none border-none outline-none text-gray-600 placeholder-gray-400 text-[13px] p-4 pr-12 min-h-[100px] rounded-xl"
           ></textarea>
-          <button @click="submitPrompt" class="absolute right-2 bottom-2 w-7 h-7 flex items-center justify-center transition-colors" style="background-color: #ED5A29; border-radius: 4px;" onmouseover="this.style.backgroundColor='#d94f23'" onmouseout="this.style.backgroundColor='#ED5A29'">
-            <i class="uil uil-arrow-up text-white" style="font-size: 16px;"></i>
+          <button
+            @click="submitPrompt"
+            :disabled="!promptText.trim()"
+            class="absolute right-2 bottom-2 w-7 h-7 flex items-center justify-center transition-colors"
+            :style="{ backgroundColor: promptText.trim() ? '#ED5A29' : '#F1F2F4', borderRadius: '4px' }"
+            @mouseover="$event.currentTarget.style.backgroundColor = promptText.trim() ? '#d94f23' : '#F1F2F4'"
+            @mouseout="$event.currentTarget.style.backgroundColor = promptText.trim() ? '#ED5A29' : '#F1F2F4'"
+          >
+            <i class="uil uil-arrow-up" :style="{ color: promptText.trim() ? '#FFFFFF' : '#B9BEC6', fontSize: '16px' }"></i>
           </button>
         </div>
       </div>
@@ -253,20 +309,70 @@ const boostCards = [
       <!-- Example buttons -->
       <div class="flex items-center justify-center gap-2 flex-wrap mb-6">
         <span class="text-[13px] text-gray-700">Try with an example</span>
-        <button
-          v-for="btn in exampleButtons"
-          :key="btn.label"
-          @click="selectExample(btn.prompt)"
-          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[12px] text-gray-700 font-medium transition-all duration-200"
-          style="border-color: rgba(255, 193, 153, 0.25); background-color: rgba(255, 193, 153, 0.08);"
-          onmouseover="this.style.borderColor='rgba(255, 193, 153, 0.5)'; this.style.backgroundColor='rgba(255, 193, 153, 0.15)';"
-          onmouseout="this.style.borderColor='rgba(255, 193, 153, 0.25)'; this.style.backgroundColor='rgba(255, 193, 153, 0.08)';"
-        >
-          <i :class="['uil', btn.icon, 'text-gray-500']" style="font-size: 14px;"></i>
-          {{ btn.label }}
-        </button>
+        <template v-for="btn in exampleButtons" :key="btn.label">
+          <!-- Regular button -->
+          <button
+            v-if="!btn.isMore"
+            @click="selectExample(btn.prompt)"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-[12px] text-gray-700 font-medium transition-all duration-200"
+            style="border-color: rgba(255, 193, 153, 0.5); background-color: rgba(255, 193, 153, 0.2);"
+            onmouseover="this.style.borderColor='rgba(255, 193, 153, 0.7)'; this.style.backgroundColor='rgba(255, 193, 153, 0.35)';"
+            onmouseout="this.style.borderColor='rgba(255, 193, 153, 0.5)'; this.style.backgroundColor='rgba(255, 193, 153, 0.2)';"
+          >
+            <i :class="['uil', btn.icon, 'text-gray-700']" style="font-size: 14px;"></i>
+            {{ btn.label }}
+          </button>
+          <!-- More button with dropdown -->
+          <div v-else class="relative">
+            <button
+              @click="toggleMoreDropdown"
+              class="flex items-center justify-center px-4 rounded-full border text-[12px] text-gray-700 font-medium transition-all duration-200"
+              style="border-color: rgba(255, 193, 153, 0.5); background-color: rgba(255, 193, 153, 0.2); height: 34px;"
+              onmouseover="this.style.borderColor='rgba(255, 193, 153, 0.7)'; this.style.backgroundColor='rgba(255, 193, 153, 0.35)';"
+              onmouseout="this.style.borderColor='rgba(255, 193, 153, 0.5)'; this.style.backgroundColor='rgba(255, 193, 153, 0.2)';"
+            >
+              <span class="leading-[14px]">{{ btn.label }}</span>
+            </button>
+            <!-- More dropdown -->
+            <div v-if="isMoreDropdownOpen" class="absolute top-0 left-full ml-2 bg-white rounded-lg border border-gray-100 py-1 z-50 shadow-lg">
+              <button
+                v-for="option in moreOptions"
+                :key="option.label"
+                @click="selectMoreOption(option)"
+                class="flex items-center gap-2 w-full px-3 py-2 text-sm text-gray-600 hover:bg-gray-100 transition-colors text-left whitespace-nowrap"
+              >
+                <i :class="['uil', option.icon, 'text-gray-500']" style="font-size: 16px;"></i>
+                <span>{{ option.label }}</span>
+              </button>
+            </div>
+          </div>
+        </template>
       </div>
 
+    </div>
+  </div>
+
+  <!-- Suggestions section -->
+  <div class="mt-8 max-w-3xl mx-auto">
+    <h3 class="text-[14px] font-medium text-gray-700 mb-4">Suggestions for you</h3>
+    <div class="grid grid-cols-2 gap-3">
+      <button
+        v-for="card in suggestionCards"
+        :key="card.title"
+        @click="openCroAgent(card.prompt)"
+        class="p-4 bg-white rounded-xl border border-gray-100 hover:border-gray-200 hover:shadow-sm transition-all text-left group flex items-center gap-4"
+      >
+        <div
+          class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+          :style="{ backgroundColor: card.iconColor + '15' }"
+        >
+          <i :class="['uil', card.icon]" :style="{ color: card.iconColor, fontSize: '20px' }"></i>
+        </div>
+        <div>
+          <h4 class="text-[13px] font-medium text-gray-800 mb-0.5 group-hover:text-gray-900">{{ card.title }}</h4>
+          <p class="text-[12px] text-gray-500">{{ card.description }}</p>
+        </div>
+      </button>
     </div>
   </div>
 </template>

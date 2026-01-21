@@ -6,7 +6,7 @@ import CampaignList from './components/CampaignList.vue'
 import CroAgentChat from './components/CroAgentChat.vue'
 
 const domains = [
-  { name: 'reflexshop.hu', initial: 'R' },
+  { name: 'telekom.hu', initial: 'T' },
   { name: 'myshop.com', initial: 'M' },
   { name: 'webstore.eu', initial: 'W' },
   { name: 'example.org', initial: 'E' },
@@ -15,6 +15,7 @@ const domains = [
 const selectedDomain = ref(domains[0])
 const showCroAgent = ref(false)
 const croAgentPrompt = ref('')
+const currentPage = ref('Home')
 
 const openCroAgent = (prompt) => {
   croAgentPrompt.value = prompt
@@ -29,12 +30,21 @@ const closeCroAgent = () => {
 const goToHome = () => {
   showCroAgent.value = false
   croAgentPrompt.value = ''
+  currentPage.value = 'Home'
+}
+
+const goToPage = (pageName) => {
+  showCroAgent.value = false
+  croAgentPrompt.value = ''
+  currentPage.value = pageName
 }
 
 provide('domains', domains)
 provide('selectedDomain', selectedDomain)
 provide('openCroAgent', openCroAgent)
 provide('goToHome', goToHome)
+provide('goToPage', goToPage)
+provide('currentPage', currentPage)
 </script>
 
 <template>
@@ -54,11 +64,15 @@ provide('goToHome', goToHome)
 
       <!-- Default content -->
       <div v-else>
-        <!-- Hero section with AI prompt -->
-        <HeroSection />
+        <!-- Home page with Hero section -->
+        <template v-if="currentPage === 'Home'">
+          <HeroSection />
+        </template>
 
-        <!-- Campaign list -->
-        <CampaignList />
+        <!-- Campaigns page without Hero section -->
+        <template v-else-if="currentPage === 'Campaigns'">
+          <CampaignList />
+        </template>
       </div>
     </main>
   </div>

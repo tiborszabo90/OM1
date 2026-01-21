@@ -1,7 +1,7 @@
 <script setup>
 import { ref, inject } from 'vue'
 
-const activeItem = ref('Home')
+const activeItem = ref('New task')
 const isCollapsed = ref(false)
 const isDomainDropdownOpen = ref(false)
 const isRecentChatsOpen = ref(false)
@@ -9,6 +9,7 @@ const isRecentChatsOpen = ref(false)
 const domains = inject('domains')
 const selectedDomain = inject('selectedDomain')
 const goToHome = inject('goToHome')
+const goToPage = inject('goToPage')
 
 const toggleSidebar = () => {
   isCollapsed.value = !isCollapsed.value
@@ -28,7 +29,7 @@ const toggleRecentChats = () => {
 }
 
 const mainMenuItems = [
-  { name: 'Home', icon: 'uil-estate' },
+  { name: 'New task', icon: 'uil-plus-circle' },
   { name: 'Campaigns', icon: 'uil-apps' },
   { name: 'Audience', icon: 'uil-users-alt' },
   { name: 'Segments', icon: 'uil-user-arrows' },
@@ -36,7 +37,7 @@ const mainMenuItems = [
   { name: 'Templates', icon: 'uil-window-section' },
 ]
 
-const chatHistory = [
+const recentTasks = [
   { id: 1, title: 'Boost submit rate', date: 'Today' },
   { id: 2, title: 'Cart abandonment fix', date: 'Yesterday' },
   { id: 3, title: 'Personalize campaigns', date: '3 days ago' },
@@ -47,7 +48,7 @@ const chatHistory = [
 <template>
   <aside :class="[isCollapsed ? 'w-17 px-4 py-4' : 'w-52 px-4 py-4', 'h-screen bg-white flex flex-col transition-all duration-300 sticky top-0 overflow-visible']">
     <!-- Logo row -->
-    <div :class="[isCollapsed ? 'justify-center -ml-[12px]' : 'justify-between', 'flex items-center mb-6 relative']">
+    <div :class="[isCollapsed ? 'justify-center -ml-[12px]' : 'justify-between', 'flex items-center mb-3 relative']">
       <!-- OptiMonk Full Logo -->
       <svg v-if="!isCollapsed" @click="goToHome" class="cursor-pointer" width="120" height="24" viewBox="0 0 244 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M59.8896 24.1716C59.8896 15.6604 66.6263 9.13281 74.9284 9.13281C83.2305 9.13281 89.9672 15.6604 89.9672 24.1716C89.9672 32.6828 83.2305 39.2104 74.9284 39.2104C66.6263 39.2104 59.8896 32.6828 59.8896 24.1716ZM83.3549 24.1716C83.3549 19.0061 79.6362 15.5756 74.9228 15.5756C70.2094 15.5756 66.4963 19.0061 66.4963 24.1716C66.4963 29.3371 70.215 32.7676 74.9228 32.7676C79.6305 32.7676 83.3549 29.3371 83.3549 24.1716Z" fill="#23262A"/>
@@ -98,14 +99,14 @@ const chatHistory = [
     </div>
 
     <!-- Site selector -->
-    <div class="pb-3 relative">
+    <div class="pb-2 relative">
       <button
         @click="toggleDomainDropdown"
         :class="[isCollapsed ? '-mx-3' : 'justify-between w-[calc(100%+24px)] -mx-3', 'flex items-center px-3 py-2.5 rounded-md hover:bg-gray-100 transition-colors']"
       >
         <div class="flex items-center gap-2">
-          <div class="w-5 h-5 rounded-full border border-orange-300 flex items-center justify-center shrink-0">
-            <span class="text-orange-500 text-[10px] font-semibold">{{ selectedDomain.initial }}</span>
+          <div class="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style="background-color: #DC0070;">
+            <span class="text-white text-[10px] font-semibold">{{ selectedDomain.initial }}</span>
           </div>
           <span v-if="!isCollapsed" class="text-sm text-gray-700">{{ selectedDomain.name }}</span>
         </div>
@@ -133,7 +134,7 @@ const chatHistory = [
       <ul class="space-y-1">
         <li v-for="item in mainMenuItems" :key="item.name">
           <button
-            @click="() => { activeItem = item.name; if (item.name === 'Home' && goToHome) goToHome(); }"
+            @click="() => { activeItem = item.name; if (item.name === 'New task' && goToHome) goToHome(); else if (goToPage) goToPage(item.name); }"
             :class="[isCollapsed ? '-mx-3' : 'w-[calc(100%+24px)] -mx-3', 'flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md px-3 py-2.5 transition-colors']"
           >
             <i :class="['uil', item.icon, 'leading-none shrink-0']" style="font-size: 18px; width: 18px;"></i>
@@ -142,39 +143,51 @@ const chatHistory = [
         </li>
       </ul>
 
-      <!-- Chat History -->
-      <div v-if="!isCollapsed" class="mt-6 pt-4 border-t border-gray-100 flex-1">
+      <!-- Recent Tasks -->
+      <div v-if="!isCollapsed" class="mt-3 pt-4 border-t border-gray-100 flex-1">
         <div class="flex items-center justify-between mb-2 px-0">
-          <span class="text-[11px] font-medium text-gray-400 uppercase tracking-wide">Recent chats</span>
+          <span class="text-[11px] font-medium text-gray-400 uppercase tracking-wide">Recent tasks</span>
         </div>
         <ul class="space-y-0.5">
-          <li v-for="chat in chatHistory" :key="chat.id">
+          <li v-for="task in recentTasks" :key="task.id">
             <button
               class="w-[calc(100%+24px)] -mx-3 flex items-center text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md px-3 py-2.5 transition-colors"
             >
-              <span class="leading-none truncate text-[13px]">{{ chat.title }}</span>
+              <span class="leading-none truncate text-[13px]">{{ task.title }}</span>
+            </button>
+          </li>
+          <li>
+            <button
+              class="w-[calc(100%+24px)] -mx-3 flex items-center text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md px-3 py-2.5 transition-colors"
+            >
+              <span class="leading-none text-[13px]">Show all</span>
             </button>
           </li>
         </ul>
       </div>
 
-      <!-- Chat History (collapsed) -->
-      <div v-if="isCollapsed" class="mt-6 pt-4 border-t border-gray-100 relative">
+      <!-- Recent Tasks (collapsed) -->
+      <div v-if="isCollapsed" class="mt-3 pt-4 border-t border-gray-100 relative">
         <button
           @click="toggleRecentChats"
           class="-mx-3 flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md px-3 py-2.5 transition-colors"
-          title="Recent chats"
+          title="Recent tasks"
         >
           <i class="uil uil-history leading-none shrink-0" style="font-size: 18px; width: 18px;"></i>
         </button>
         <!-- Dropdown menu -->
         <div v-if="isRecentChatsOpen" class="absolute left-full top-0 ml-2 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-20 min-w-[180px]">
           <button
-            v-for="chat in chatHistory"
-            :key="chat.id"
+            v-for="task in recentTasks"
+            :key="task.id"
             class="flex items-center w-full px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
           >
-            <span class="truncate">{{ chat.title }}</span>
+            <span class="truncate">{{ task.title }}</span>
+          </button>
+          <button
+            class="flex items-center w-full px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+          >
+            <span>Show all</span>
           </button>
         </div>
       </div>
